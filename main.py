@@ -2,10 +2,12 @@ from bs4 import BeautifulSoup
 import requests
 from time import time, sleep
 import os
+import subprocess
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.firefox.options import Options
+from selenium.webdriver.firefox.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.common.exceptions import TimeoutException
 import re 
@@ -41,6 +43,9 @@ for path in paths:
 
 firefox_options = Options()
 firefox_options.add_argument('--headless')
+
+geckodriver_path = subprocess.run(['which geckodriver'], shell = True, capture_output = True, text = True)
+executable_path = geckodriver_path.stdout.replace('\n', '')
 
 def getAccession(file):
 	accessionCodes = []
@@ -169,7 +174,8 @@ def getTitle(target):
 	return title	
 
 def citationFinder():
-	driver = webdriver.Firefox(options=firefox_options)
+	service = Service(executable_path=executable_path)
+	driver = webdriver.Firefox(options=firefox_options, service=service)
 	driver.get(geo_path)
 	try:
 		element = WebDriverWait(driver, 10).until(
@@ -191,7 +197,8 @@ def citationFinder():
 def sampledetailFinder():
 	samplecodes = []
 	tissues = []
-	driver = webdriver.Firefox(options=firefox_options)
+	service = Service(executable_path=executable_path)
+	driver = webdriver.Firefox(options=firefox_options, service=service)
 	driver.get(geo_path)
 	page_source = driver.page_source
 	lines = page_source.split('\n')
